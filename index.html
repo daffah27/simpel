@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SIMPEL UMKM - Kab. Bandung</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { -webkit-tap-highlight-color: transparent; }
+        .active-nav { color: #16a34a; border-top: 3px solid #16a34a; }
+        .page { display: none; padding-bottom: 80px; }
+        .page.active { display: block; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 font-sans">
+
+    <header class="bg-white shadow-sm sticky top-0 z-10 p-4 flex justify-between items-center">
+        <div class="flex items-center gap-2">
+            <div class="bg-green-600 p-1.5 rounded-lg">
+                <i class="fas fa-leaf text-white text-sm"></i>
+            </div>
+            <h1 class="font-bold text-lg tracking-tight">SIMPEL UMKM</h1>
+        </div>
+        <div id="status-online" class="text-[10px] bg-green-100 text-green-700 px-2 py-1 rounded-full font-bold">
+            AKTIF
+        </div>
+    </header>
+
+    <main class="p-4">
+        
+        <div id="page-home" class="page active">
+            <div class="mb-6">
+                <h2 class="text-gray-500 text-sm">Selamat Datang,</h2>
+                <p class="text-xl font-bold">Pelaku UMKM Bandung</p>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-3 mb-6">
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+                    <p class="text-xs text-gray-400 font-bold uppercase">Omzet Hari Ini</p>
+                    <p id="dash-revenue" class="text-lg font-bold text-green-600">Rp 0</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+                    <p class="text-xs text-gray-400 font-bold uppercase">Terjual</p>
+                    <p id="dash-sold" class="text-lg font-bold">0</p>
+                </div>
+            </div>
+
+            <h3 class="font-bold mb-3">Stok Menipis</h3>
+            <div id="low-stock-list" class="space-y-2">
+                </div>
+        </div>
+
+        <div id="page-stok" class="page">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold">Daftar Stok</h2>
+                <button onclick="toggleModal('modal-produk')" class="bg-green-600 text-white px-4 py-2 rounded-xl text-sm font-bold">
+                    + Barang
+                </button>
+            </div>
+
+            <div id="product-list-container" class="space-y-3">
+                </div>
+        </div>
+
+        <div id="page-jual" class="page">
+            <h2 class="text-xl font-bold mb-4">Catat Penjualan</h2>
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 mb-6">
+                <div class="mb-4">
+                    <label class="text-xs font-bold text-gray-400 block mb-1">PILIH PRODUK</label>
+                    <select id="select-jual" class="w-full border-gray-200 border p-3 rounded-xl focus:ring-2 focus:ring-green-500 outline-none">
+                        </select>
+                </div>
+                <div class="mb-6">
+                    <label class="text-xs font-bold text-gray-400 block mb-1">JUMLAH</label>
+                    <input type="number" id="input-qty" value="1" min="1" class="w-full border-gray-200 border p-3 rounded-xl focus:ring-2 focus:ring-green-500 outline-none">
+                </div>
+                <button onclick="processSale()" class="w-full bg-green-600 text-white font-bold py-4 rounded-2xl shadow-lg shadow-green-100">
+                    Selesaikan Transaksi
+                </button>
+            </div>
+        </div>
+
+        <div id="page-riwayat" class="page">
+            <h2 class="text-xl font-bold mb-4">Riwayat Hari Ini</h2>
+            <div id="history-list" class="space-y-3">
+                </div>
+        </div>
+
+    </main>
+
+    <div id="modal-produk" class="fixed inset-0 bg-black/50 hidden z-20 p-4 flex items-center">
+        <div class="bg-white w-full rounded-3xl p-6">
+            <h3 class="text-lg font-bold mb-4 text-center">Tambah Produk Baru</h3>
+            <div class="space-y-4">
+                <input type="text" id="new-name" placeholder="Nama Produk (Contoh: Keripik Tempe)" class="w-full border p-3 rounded-xl outline-none">
+                <input type="number" id="new-price" placeholder="Harga Jual (Rp)" class="w-full border p-3 rounded-xl outline-none">
+                <input type="number" id="new-stock" placeholder="Stok Awal" class="w-full border p-3 rounded-xl outline-none">
+                <div class="flex gap-2 pt-2">
+                    <button onclick="toggleModal('modal-produk')" class="flex-1 bg-gray-100 py-3 rounded-xl font-bold">Batal</button>
+                    <button onclick="addProduct()" class="flex-1 bg-green-600 text-white py-3 rounded-xl font-bold">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 flex justify-around items-center h-16 z-10 px-2">
+        <button onclick="navTo('home')" id="nav-home" class="flex flex-col items-center gap-1 active-nav flex-1 pt-2">
+            <i class="fas fa-home text-lg"></i>
+            <span class="text-[10px] font-bold">Beranda</span>
+        </button>
+        <button onclick="navTo('stok')" id="nav-stok" class="flex flex-col items-center gap-1 flex-1 pt-2">
+            <i class="fas fa-box text-lg"></i>
+            <span class="text-[10px] font-bold">Stok</span>
+        </button>
+        <button onclick="navTo('jual')" id="nav-jual" class="flex flex-col items-center gap-1 flex-1 pt-2">
+            <i class="fas fa-plus-circle text-2xl text-green-600"></i>
+            <span class="text-[10px] font-bold">Jual</span>
+        </button>
+        <button onclick="navTo('riwayat')" id="nav-riwayat" class="flex flex-col items-center gap-1 flex-1 pt-2">
+            <i class="fas fa-history text-lg"></i>
+            <span class="text-[10px] font-bold">Riwayat</span>
+        </button>
+    </nav>
+
+    <script>
+        let products = JSON.parse(localStorage.getItem('simpel_v2_products')) || [];
+        let sales = JSON.parse(localStorage.getItem('simpel_v2_sales')) || [];
+
+        // Inisialisasi Data
+        function init() {
+            renderProducts();
+            renderSales();
+            renderHome();
+            updateSelectOptions();
+        }
+
+        // Navigasi
+        function navTo(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('active-nav'));
+            
+            document.getElementById('page-' + page).classList.add('active');
+            document.getElementById('nav-' + page).classList.add('active-nav');
+
+            if(page === 'home') renderHome();
+            if(page === 'stok') renderProducts();
+            if(page === 'riwayat') renderSales();
+            if(page === 'jual') updateSelectOptions();
+        }
+
+        function toggleModal(id) {
+            const m = document.getElementById(id);
+            m.classList.toggle('hidden');
+        }
+
+        // --- Fitur Produk ---
+        function addProduct() {
+            const name = document.getElementById('new-name').value;
+            const price = parseInt(document.getElementById('new-price').value);
+            const stock = parseInt(document.getElementById('new-stock').value);
+
+            if(!name || !price) return alert("Isi nama dan harga!");
+
+            products.push({ id: Date.now(), name, price, stock });
+            save();
+            toggleModal('modal-produk');
+            document.getElementById('new-name').value = '';
+            document.getElementById('new-price').value = '';
+            document.getElementById('new-stock').value = '';
+            renderProducts();
+        }
+
+        // UPDATE STOK LANGSUNG (Tepat Guna)
+        function changeStock(id, amount) {
+            const idx = products.findIndex(p => p.id === id);
+            if(idx !== -1) {
+                products[idx].stock += amount;
+                if(products[idx].stock < 0) products[idx].stock = 0;
+                save();
+                renderProducts();
+            }
+        }
+
+        function renderProducts() {
+            const container = document.getElementById('product-list-container');
+            container.innerHTML = products.length === 0 ? '<p class="text-center text-gray-400 py-10">Belum ada barang.</p>' : '';
+            
+            products.forEach(p => {
+                container.innerHTML += `
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex justify-between items-center">
+                        <div>
+                            <h4 class="font-bold text-gray-800">${p.name}</h4>
+                            <p class="text-green-600 font-bold text-sm">Rp ${p.price.toLocaleString()}</p>
+                        </div>
+                        <div class="flex items-center gap-3 bg-gray-50 p-2 rounded-xl">
+                            <button onclick="changeStock(${p.id}, -1)" class="w-8 h-8 bg-white border shadow-sm rounded-lg flex items-center justify-center text-red-500 font-bold">-</button>
+                            <span class="font-bold w-6 text-center ${p.stock < 5 ? 'text-red-500' : ''}">${p.stock}</span>
+                            <button onclick="changeStock(${p.id}, 1)" class="w-8 h-8 bg-white border shadow-sm rounded-lg flex items-center justify-center text-green-500 font-bold">+</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // --- Fitur Penjualan ---
+        function updateSelectOptions() {
+            const select = document.getElementById('select-jual');
+            select.innerHTML = '<option value="">Pilih Barang...</option>';
+            products.forEach(p => {
+                select.innerHTML += `<option value="${p.id}">${p.name} (Stok: ${p.stock})</option>`;
+            });
+        }
+
+        function processSale() {
+            const pid = document.getElementById('select-jual').value;
+            const qty = parseInt(document.getElementById('input-qty').value);
+            
+            const pIdx = products.findIndex(p => p.id == pid);
+            if(pIdx === -1) return alert("Pilih produk!");
+            if(products[pIdx].stock < qty) return alert("Stok tidak cukup!");
+
+            products[pIdx].stock -= qty;
+            const total = products[pIdx].price * qty;
+            
+            sales.push({
+                time: new Date().toLocaleTimeString('id-ID', {hour: '2-digit', minute:'2-digit'}),
+                name: products[pIdx].name,
+                qty,
+                total
+            });
+
+            save();
+            alert("Berhasil!");
+            navTo('home');
+        }
+
+        function renderSales() {
+            const container = document.getElementById('history-list');
+            container.innerHTML = sales.length === 0 ? '<p class="text-center text-gray-400 py-10">Belum ada transaksi.</p>' : '';
+            [...sales].reverse().forEach(s => {
+                container.innerHTML += `
+                    <div class="bg-white p-4 rounded-2xl flex justify-between items-center border-l-4 border-green-500 shadow-sm">
+                        <div>
+                            <p class="text-[10px] text-gray-400 font-bold uppercase">${s.time}</p>
+                            <p class="font-bold">${s.name} <span class="text-gray-400">x${s.qty}</span></p>
+                        </div>
+                        <p class="font-bold text-green-600">Rp ${s.total.toLocaleString()}</p>
+                    </div>
+                `;
+            });
+        }
+
+        function renderHome() {
+            const omzet = sales.reduce((a, b) => a + b.total, 0);
+            const terjual = sales.reduce((a, b) => a + b.qty, 0);
+            document.getElementById('dash-revenue').innerText = "Rp " + omzet.toLocaleString();
+            document.getElementById('dash-sold').innerText = terjual;
+
+            // Stok Menipis Alert
+            const lowStock = products.filter(p => p.stock < 5);
+            const lowContainer = document.getElementById('low-stock-list');
+            lowContainer.innerHTML = '';
+            lowStock.forEach(p => {
+                lowContainer.innerHTML += `
+                    <div class="bg-red-50 p-3 rounded-xl border border-red-100 flex justify-between items-center">
+                        <span class="text-red-700 text-sm font-bold">${p.name}</span>
+                        <span class="bg-red-600 text-white text-[10px] px-2 py-1 rounded-lg font-bold">STOK: ${p.stock}</span>
+                    </div>
+                `;
+            });
+        }
+
+        function save() {
+            localStorage.setItem('simpel_v2_products', JSON.stringify(products));
+            localStorage.setItem('simpel_v2_sales', JSON.stringify(sales));
+        }
+
+        init();
+    </script>
+</body>
+</html>
